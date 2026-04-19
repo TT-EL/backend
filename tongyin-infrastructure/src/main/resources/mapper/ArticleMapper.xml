@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tongyin.infrastructure.persistence.mapper.ArticleMapper">
+
+    <resultMap id="ArticleResultMap" type="com.tongyin.infrastructure.persistence.po.ArticlePO">
+        <id column="article_id" property="articleId"/>
+        <result column="title" property="title"/>
+        <result column="url" property="url"/>
+        <result column="summary" property="summary"/>
+        <result column="publish_date" property="publishDate"/>
+        <result column="source" property="source"/>
+        <result column="category" property="category"/>
+        <result column="author" property="author"/>
+        <result column="content" property="content"/>
+        <result column="is_crawled" property="isCrawled"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="create_date_time" property="createDateTime"/>
+        <result column="last_update_by" property="lastUpdateBy"/>
+        <result column="last_update_date_time" property="lastUpdateDateTime"/>
+        <result column="delete_flag" property="deleteFlag"/>
+    </resultMap>
+
+    <select id="selectAll" resultMap="ArticleResultMap">
+        SELECT * FROM ty_articles_t WHERE delete_flag = 'N'
+        ORDER BY create_date_time DESC
+    </select>
+
+    <select id="selectByUrl" resultMap="ArticleResultMap">
+        SELECT * FROM ty_articles_t WHERE url = #{url} AND delete_flag = 'N'
+    </select>
+
+    <select id="selectBySource" resultMap="ArticleResultMap">
+        SELECT * FROM ty_articles_t 
+        WHERE source = #{source} AND delete_flag = 'N'
+        ORDER BY create_date_time DESC
+    </select>
+
+    <select id="selectByCategory" resultMap="ArticleResultMap">
+        SELECT * FROM ty_articles_t 
+        WHERE category = #{category} AND delete_flag = 'N'
+        ORDER BY create_date_time DESC
+    </select>
+
+    <select id="selectBySourceAndCategory" resultMap="ArticleResultMap">
+        SELECT * FROM ty_articles_t 
+        WHERE source = #{source} AND category = #{category} AND delete_flag = 'N'
+        ORDER BY create_date_time DESC
+    </select>
+
+    <select id="existsByUrl" resultType="boolean">
+        SELECT COUNT(*) > 0 FROM ty_articles_t WHERE url = #{url} AND delete_flag = 'N'
+    </select>
+
+</mapper>

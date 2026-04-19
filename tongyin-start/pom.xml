@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+        启动模块 (tongyin-start)
+        
+        模块职责：
+        - 应用启动入口 (TongyinApplication)
+        - 配置文件管理 (application.yml)
+        - 数据库脚本 (db/*.sql)
+        - 聚合所有业务模块的依赖
+        
+        依赖关系：
+        - 依赖所有其他模块，作为最终的可部署单元
+        - tongyin-common (公共模块)
+        - tongyin-domain (领域层)
+        - tongyin-application (应用层)
+        - tongyin-infrastructure (基础设施层)
+        - tongyin-interface-rest (接口层)
+        
+        构建说明：
+        - 使用 spring-boot-maven-plugin 进行打包
+        - 生成可执行的 JAR 文件
+        - 包含所有依赖的 fat jar
+        
+        运行方式：
+        - 开发环境: mvn spring-boot:run
+        - 生产环境: java -jar tongyin-start-1.0.0.jar
+    -->
+    <parent>
+        <groupId>com.tongyin</groupId>
+        <artifactId>tongyin</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>tongyin-start</artifactId>
+    <name>tongyin-start</name>
+    <description>Startup module - application entry point and resources</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.tongyin</groupId>
+            <artifactId>tongyin-common</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.tongyin</groupId>
+            <artifactId>tongyin-domain</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.tongyin</groupId>
+            <artifactId>tongyin-application</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.tongyin</groupId>
+            <artifactId>tongyin-infrastructure</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.tongyin</groupId>
+            <artifactId>tongyin-interface-rest</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tongyin.infrastructure.persistence.mapper.PersonnelMapper">
+
+    <resultMap id="PersonnelResultMap" type="com.tongyin.infrastructure.persistence.po.PersonnelPO">
+        <id column="personnel_id" property="personnelId"/>
+        <result column="global_user_id" property="globalUserId"/>
+        <result column="business_key" property="businessKey"/>
+        <result column="company_id" property="companyId"/>
+        <result column="real_name" property="realName"/>
+        <result column="id_card_no" property="idCardNo"/>
+        <result column="mobile" property="mobile"/>
+        <result column="entry_date" property="entryDate"/>
+        <result column="status" property="status"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="create_date_time" property="createDateTime"/>
+        <result column="last_update_by" property="lastUpdateBy"/>
+        <result column="last_update_date_time" property="lastUpdateDateTime"/>
+        <result column="description" property="description"/>
+        <result column="delete_flag" property="deleteFlag"/>
+    </resultMap>
+
+    <select id="selectAll" resultMap="PersonnelResultMap">
+        SELECT * FROM ty_personnel_t WHERE delete_flag = 'N'
+        ORDER BY create_date_time DESC
+    </select>
+
+    <select id="selectByCompanyId" resultMap="PersonnelResultMap">
+        SELECT * FROM ty_personnel_t 
+        WHERE company_id = #{companyId} AND delete_flag = 'N'
+        ORDER BY create_date_time DESC
+    </select>
+
+    <select id="selectByStatus" resultMap="PersonnelResultMap">
+        SELECT * FROM ty_personnel_t 
+        WHERE status = #{status} AND delete_flag = 'N'
+        ORDER BY create_date_time DESC
+    </select>
+
+</mapper>

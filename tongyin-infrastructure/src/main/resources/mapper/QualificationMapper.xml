@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tongyin.infrastructure.persistence.mapper.QualificationMapper">
+
+    <resultMap id="QualificationResultMap" type="com.tongyin.infrastructure.persistence.po.QualificationPO">
+        <id column="qualification_id" property="qualificationId"/>
+        <result column="company_id" property="companyId"/>
+        <result column="cert_no" property="certNo"/>
+        <result column="cert_scope" property="certScope"/>
+        <result column="issue_authority" property="issueAuthority"/>
+        <result column="valid_from" property="validFrom"/>
+        <result column="valid_to" property="validTo"/>
+        <result column="cert_status" property="certStatus"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="create_date_time" property="createDateTime"/>
+        <result column="last_update_by" property="lastUpdateBy"/>
+        <result column="last_update_date_time" property="lastUpdateDateTime"/>
+        <result column="description" property="description"/>
+        <result column="delete_flag" property="deleteFlag"/>
+    </resultMap>
+
+    <select id="selectAll" resultMap="QualificationResultMap">
+        SELECT * FROM ty_qualification_t WHERE delete_flag = 'N'
+        ORDER BY create_date_time DESC
+    </select>
+
+    <select id="selectByCompanyId" resultMap="QualificationResultMap">
+        SELECT * FROM ty_qualification_t 
+        WHERE company_id = #{companyId} AND delete_flag = 'N'
+        ORDER BY create_date_time DESC
+    </select>
+
+    <select id="selectByCertStatus" resultMap="QualificationResultMap">
+        SELECT * FROM ty_qualification_t 
+        WHERE cert_status = #{certStatus} AND delete_flag = 'N'
+        ORDER BY create_date_time DESC
+    </select>
+
+    <select id="selectExpiring" resultMap="QualificationResultMap">
+        SELECT * FROM ty_qualification_t 
+        WHERE delete_flag = 'N' 
+        AND valid_to BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '30 days'
+        ORDER BY valid_to ASC
+    </select>
+
+</mapper>

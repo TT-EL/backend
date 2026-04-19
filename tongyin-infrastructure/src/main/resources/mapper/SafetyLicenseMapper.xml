@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tongyin.infrastructure.persistence.mapper.SafetyLicenseMapper">
+
+    <resultMap id="SafetyLicenseResultMap" type="com.tongyin.infrastructure.persistence.po.SafetyLicensePO">
+        <id column="safety_license_id" property="safetyLicenseId"/>
+        <result column="company_id" property="companyId"/>
+        <result column="license_no" property="licenseNo"/>
+        <result column="issue_authority" property="issueAuthority"/>
+        <result column="license_status" property="licenseStatus"/>
+        <result column="valid_from" property="validFrom"/>
+        <result column="valid_to" property="validTo"/>
+        <result column="permit_scope" property="permitScope"/>
+        <result column="last_update_by" property="lastUpdateBy"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="create_date_time" property="createDateTime"/>
+        <result column="last_update_date_time" property="lastUpdateDateTime"/>
+        <result column="description" property="description"/>
+        <result column="delete_flag" property="deleteFlag"/>
+    </resultMap>
+
+    <select id="selectAll" resultMap="SafetyLicenseResultMap">
+        SELECT * FROM ty_safety_license_t WHERE delete_flag = 'N'
+        ORDER BY create_date_time DESC
+    </select>
+
+    <select id="selectByCompanyId" resultMap="SafetyLicenseResultMap">
+        SELECT * FROM ty_safety_license_t 
+        WHERE company_id = #{companyId} AND delete_flag = 'N'
+        ORDER BY create_date_time DESC
+    </select>
+
+    <select id="selectByLicenseStatus" resultMap="SafetyLicenseResultMap">
+        SELECT * FROM ty_safety_license_t 
+        WHERE license_status = #{licenseStatus} AND delete_flag = 'N'
+        ORDER BY create_date_time DESC
+    </select>
+
+    <select id="selectExpiring" resultMap="SafetyLicenseResultMap">
+        SELECT * FROM ty_safety_license_t 
+        WHERE delete_flag = 'N' 
+        AND valid_to BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '30 days'
+        ORDER BY valid_to ASC
+    </select>
+
+</mapper>

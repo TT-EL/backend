@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tongyin.infrastructure.persistence.mapper.CertificateMapper">
+
+    <resultMap id="CertificateResultMap" type="com.tongyin.infrastructure.persistence.po.CertificatePO">
+        <id column="cert_id" property="certId"/>
+        <result column="global_user_id" property="globalUserId"/>
+        <result column="cert_type" property="certType"/>
+        <result column="cert_name" property="certName"/>
+        <result column="cert_no" property="certNo"/>
+        <result column="major" property="major"/>
+        <result column="issue_authority" property="issueAuthority"/>
+        <result column="issue_date" property="issueDate"/>
+        <result column="expire_date" property="expireDate"/>
+        <result column="status" property="status"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="create_date_time" property="createDateTime"/>
+        <result column="last_update_by" property="lastUpdateBy"/>
+        <result column="last_update_date_time" property="lastUpdateDateTime"/>
+        <result column="description" property="description"/>
+        <result column="delete_flag" property="deleteFlag"/>
+    </resultMap>
+
+    <select id="selectAll" resultMap="CertificateResultMap">
+        SELECT * FROM ty_certificate_t WHERE delete_flag = 'N'
+        ORDER BY create_date_time DESC
+    </select>
+
+    <select id="selectByGlobalUserId" resultMap="CertificateResultMap">
+        SELECT * FROM ty_certificate_t 
+        WHERE global_user_id = #{globalUserId} AND delete_flag = 'N'
+        ORDER BY create_date_time DESC
+    </select>
+
+    <select id="selectByStatus" resultMap="CertificateResultMap">
+        SELECT * FROM ty_certificate_t 
+        WHERE status = #{status} AND delete_flag = 'N'
+        ORDER BY create_date_time DESC
+    </select>
+
+    <select id="selectExpiring" resultMap="CertificateResultMap">
+        SELECT * FROM ty_certificate_t 
+        WHERE delete_flag = 'N' 
+        AND expire_date BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '30 days'
+        ORDER BY expire_date ASC
+    </select>
+
+</mapper>

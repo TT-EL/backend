@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+        公共模块 (tongyin-common)
+        
+        模块职责：
+        - 全局常量定义 (GlobalConstants)
+        - 字符串池 (StringPool)
+        - 枚举基类和通用枚举 (BaseEnum, ResponseCode)
+        - MyBatis-Plus配置 (MybatisPlusConfig)
+        - JSON类型转换器 (JsonTypeHandler)
+        - 统一响应结果 (Result)
+        - 全局异常处理器 (GlobalExceptionHandler)
+        
+        依赖关系：
+        - 被所有其他模块依赖（作为基础模块）
+        - 不依赖任何业务模块
+        
+        技术栈：
+        - Spring Boot Web (提供Web相关功能)
+        - MyBatis-Plus (提供ORM配置)
+        - FastJSON2 (提供JSON序列化)
+        - Swagger (提供API文档注解)
+    -->
+    <parent>
+        <groupId>com.tongyin</groupId>
+        <artifactId>tongyin</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>tongyin-common</artifactId>
+    <name>tongyin-common</name>
+    <description>Common module - constants, enums, string pool, configurations, interceptors, converters</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.alibaba.fastjson2</groupId>
+            <artifactId>fastjson2</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>io.swagger.core.v3</groupId>
+            <artifactId>swagger-annotations-jakarta</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

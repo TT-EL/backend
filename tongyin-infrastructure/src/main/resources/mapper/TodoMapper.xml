@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tongyin.infrastructure.persistence.mapper.TodoMapper">
+
+    <resultMap id="TodoResultMap" type="com.tongyin.infrastructure.persistence.po.TodoPO">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="title" property="title"/>
+        <result column="description" property="description"/>
+        <result column="category" property="category"/>
+        <result column="priority" property="priority"/>
+        <result column="due_date" property="dueDate"/>
+        <result column="link" property="link"/>
+        <result column="is_completed" property="isCompleted"/>
+        <result column="completed_at" property="completedAt"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="deleted" property="deleted"/>
+    </resultMap>
+
+    <select id="selectByUserId" resultMap="TodoResultMap">
+        SELECT * FROM ty_todo_t 
+        WHERE user_id = #{userId} AND deleted = false
+        ORDER BY priority DESC, due_date ASC, created_at DESC
+    </select>
+
+    <select id="selectByUserIdAndIsCompleted" resultMap="TodoResultMap">
+        SELECT * FROM ty_todo_t 
+        WHERE user_id = #{userId} AND is_completed = #{isCompleted} AND deleted = false
+        ORDER BY priority DESC, due_date ASC, created_at DESC
+    </select>
+
+    <select id="selectByUserIdAndCategory" resultMap="TodoResultMap">
+        SELECT * FROM ty_todo_t 
+        WHERE user_id = #{userId} AND category = #{category} AND deleted = false
+        ORDER BY priority DESC, due_date ASC, created_at DESC
+    </select>
+
+</mapper>

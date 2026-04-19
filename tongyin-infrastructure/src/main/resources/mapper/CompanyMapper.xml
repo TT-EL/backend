@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tongyin.infrastructure.persistence.mapper.CompanyMapper">
+
+    <resultMap id="CompanyResultMap" type="com.tongyin.infrastructure.persistence.po.CompanyPO">
+        <id column="company_id" property="companyId"/>
+        <result column="company_code" property="companyCode"/>
+        <result column="company_name" property="companyName"/>
+        <result column="short_name" property="shortName"/>
+        <result column="unified_credit_code" property="unifiedCreditCode"/>
+        <result column="landline_phone" property="landlinePhone"/>
+        <result column="established_date" property="establishedDate"/>
+        <result column="entity_type" property="entityType"/>
+        <result column="industry" property="industry"/>
+        <result column="employee_range" property="employeeRange"/>
+        <result column="annual_revenue" property="annualRevenue"/>
+        <result column="company_rank" property="companyRank"/>
+        <result column="address" property="address"/>
+        <result column="province" property="province"/>
+        <result column="city" property="city"/>
+        <result column="district" property="district"/>
+        <result column="effective_flag" property="effectiveFlag"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="create_date_time" property="createDateTime"/>
+        <result column="last_update_by" property="lastUpdateBy"/>
+        <result column="last_update_date_time" property="lastUpdateDateTime"/>
+        <result column="description" property="description"/>
+        <result column="delete_flag" property="deleteFlag"/>
+    </resultMap>
+
+    <select id="selectAll" resultMap="CompanyResultMap">
+        SELECT * FROM ty_company_t WHERE delete_flag = 'N'
+    </select>
+
+    <select id="selectByEffectiveFlag" resultMap="CompanyResultMap">
+        SELECT * FROM ty_company_t 
+        WHERE effective_flag = #{effectiveFlag} AND delete_flag = 'N'
+        ORDER BY create_date_time DESC
+    </select>
+
+    <select id="selectByProvinceAndCity" resultMap="CompanyResultMap">
+        SELECT * FROM ty_company_t 
+        WHERE delete_flag = 'N'
+        <if test="province != null and province != ''">
+            AND province = #{province}
+        </if>
+        <if test="city != null and city != ''">
+            AND city = #{city}
+        </if>
+        ORDER BY create_date_time DESC
+    </select>
+
+</mapper>
