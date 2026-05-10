@@ -19,9 +19,9 @@ class UserTest {
                 .phone("13800138000")
                 .nickname("Test User")
                 .status(UserStatus.ACTIVE)
-                .createdAt(LocalDateTime.now())
-                .updatedAt(LocalDateTime.now())
-                .deleted(false)
+                .createDateTime(LocalDateTime.now())
+                .lastUpdateDateTime(LocalDateTime.now())
+                .deleteFlag("N")
                 .build();
     }
 
@@ -56,7 +56,7 @@ class UserTest {
         @DisplayName("当deleted为true时，返回false")
         void shouldReturnFalseWhenDeleted() {
             User user = createTestUser();
-            user.setDeleted(true);
+            user.setDeleteFlag("Y");
             assertFalse(user.isActive());
         }
 
@@ -64,7 +64,7 @@ class UserTest {
         @DisplayName("当deleted为null时，返回true")
         void shouldReturnTrueWhenDeletedIsNull() {
             User user = createTestUser();
-            user.setDeleted(null);
+            user.setDeleteFlag("Y");
             assertTrue(user.isActive());
         }
     }
@@ -86,10 +86,10 @@ class UserTest {
         @DisplayName("激活用户后updatedAt被更新")
         void shouldUpdateUpdatedAt() throws InterruptedException {
             User user = createTestUser();
-            LocalDateTime originalUpdatedAt = user.getUpdatedAt();
+            LocalDateTime originalUpdatedAt = user.getLastUpdateDateTime();
             Thread.sleep(10);
             user.activate();
-            assertTrue(user.getUpdatedAt().isAfter(originalUpdatedAt));
+            assertTrue(user.getLastUpdateDateTime().isAfter(originalUpdatedAt));
         }
     }
 
@@ -109,10 +109,10 @@ class UserTest {
         @DisplayName("停用用户后updatedAt被更新")
         void shouldUpdateUpdatedAt() throws InterruptedException {
             User user = createTestUser();
-            LocalDateTime originalUpdatedAt = user.getUpdatedAt();
+            LocalDateTime originalUpdatedAt = user.getLastUpdateDateTime();
             Thread.sleep(10);
             user.deactivate();
-            assertTrue(user.getUpdatedAt().isAfter(originalUpdatedAt));
+            assertTrue(user.getLastUpdateDateTime().isAfter(originalUpdatedAt));
         }
     }
 
@@ -125,17 +125,17 @@ class UserTest {
         void shouldSetDeletedToTrue() {
             User user = createTestUser();
             user.markAsDeleted();
-            assertTrue(user.getDeleted());
+            assertEquals("Y", user.getDeleteFlag());
         }
 
         @Test
         @DisplayName("标记删除后updatedAt被更新")
         void shouldUpdateUpdatedAt() throws InterruptedException {
             User user = createTestUser();
-            LocalDateTime originalUpdatedAt = user.getUpdatedAt();
+            LocalDateTime originalUpdatedAt = user.getLastUpdateDateTime();
             Thread.sleep(10);
             user.markAsDeleted();
-            assertTrue(user.getUpdatedAt().isAfter(originalUpdatedAt));
+            assertTrue(user.getLastUpdateDateTime().isAfter(originalUpdatedAt));
         }
     }
 
@@ -195,10 +195,10 @@ class UserTest {
         @DisplayName("更新后updatedAt被更新")
         void shouldUpdateUpdatedAt() throws InterruptedException {
             User user = createTestUser();
-            LocalDateTime originalUpdatedAt = user.getUpdatedAt();
+            LocalDateTime originalUpdatedAt = user.getLastUpdateDateTime();
             Thread.sleep(10);
             user.updateProfile("New Nickname", "new-avatar-url");
-            assertTrue(user.getUpdatedAt().isAfter(originalUpdatedAt));
+            assertTrue(user.getLastUpdateDateTime().isAfter(originalUpdatedAt));
         }
     }
 
@@ -218,10 +218,10 @@ class UserTest {
         @DisplayName("更新密码后updatedAt被更新")
         void shouldUpdateUpdatedAt() throws InterruptedException {
             User user = createTestUser();
-            LocalDateTime originalUpdatedAt = user.getUpdatedAt();
+            LocalDateTime originalUpdatedAt = user.getLastUpdateDateTime();
             Thread.sleep(10);
             user.changePassword("newEncodedPassword");
-            assertTrue(user.getUpdatedAt().isAfter(originalUpdatedAt));
+            assertTrue(user.getLastUpdateDateTime().isAfter(originalUpdatedAt));
         }
     }
 }

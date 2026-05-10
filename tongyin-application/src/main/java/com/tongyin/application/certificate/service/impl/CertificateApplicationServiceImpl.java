@@ -4,6 +4,7 @@ import com.tongyin.application.certificate.dto.CertificateMetricsResponse;
 import com.tongyin.application.certificate.dto.CertificateResponse;
 import com.tongyin.application.certificate.dto.CreateCertificateRequest;
 import com.tongyin.application.certificate.dto.UpdateCertificateRequest;
+import com.tongyin.application.certificate.assembler.CertificateAssembler;
 import com.tongyin.application.certificate.service.CertificateApplicationService;
 import com.tongyin.domain.certificate.model.Certificate;
 import com.tongyin.domain.certificate.model.CertificateMetrics;
@@ -13,7 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * 证书应用服务实现。
@@ -31,14 +31,11 @@ import java.util.stream.Collectors;
 public class CertificateApplicationServiceImpl implements CertificateApplicationService {
 
     private final CertificateDomainService certificateDomainService;
+    private final CertificateAssembler certificateAssembler;
 
-    /**
-     * 构造函数，注入证书领域服务。
-     *
-     * @param certificateDomainService 证书领域服务
-     */
-    public CertificateApplicationServiceImpl(CertificateDomainService certificateDomainService) {
+    public CertificateApplicationServiceImpl(CertificateDomainService certificateDomainService, CertificateAssembler certificateAssembler) {
         this.certificateDomainService = certificateDomainService;
+        this.certificateAssembler = certificateAssembler;
     }
 
     /**
@@ -70,7 +67,7 @@ public class CertificateApplicationServiceImpl implements CertificateApplication
                 request.getExpireDate(),
                 operator
         );
-        return toResponse(certificate);
+        return certificateAssembler.toResponse(certificate);
     }
 
     /**
@@ -79,7 +76,7 @@ public class CertificateApplicationServiceImpl implements CertificateApplication
     @Override
     public CertificateResponse getCertificateById(Long certificateId) {
         Certificate certificate = certificateDomainService.getCertificateById(certificateId);
-        return toResponse(certificate);
+        return certificateAssembler.toResponse(certificate);
     }
 
     /**
@@ -88,7 +85,7 @@ public class CertificateApplicationServiceImpl implements CertificateApplication
     @Override
     public CertificateResponse getCertificateByCertId(String certId) {
         Certificate certificate = certificateDomainService.getCertificateByCertId(certId);
-        return toResponse(certificate);
+        return certificateAssembler.toResponse(certificate);
     }
 
     /**
@@ -106,7 +103,7 @@ public class CertificateApplicationServiceImpl implements CertificateApplication
                 request.getExpireDate(),
                 operator
         );
-        return toResponse(certificate);
+        return certificateAssembler.toResponse(certificate);
     }
 
     /**
@@ -115,7 +112,7 @@ public class CertificateApplicationServiceImpl implements CertificateApplication
     @Override
     public CertificateResponse renewCertificate(Long certificateId, LocalDate newExpireDate, String operator) {
         Certificate certificate = certificateDomainService.renewCertificate(certificateId, newExpireDate, operator);
-        return toResponse(certificate);
+        return certificateAssembler.toResponse(certificate);
     }
 
     /**
@@ -124,7 +121,7 @@ public class CertificateApplicationServiceImpl implements CertificateApplication
     @Override
     public CertificateResponse startRenewalProcess(Long certificateId, String operator) {
         Certificate certificate = certificateDomainService.startRenewalProcess(certificateId, operator);
-        return toResponse(certificate);
+        return certificateAssembler.toResponse(certificate);
     }
 
     /**
@@ -157,7 +154,7 @@ public class CertificateApplicationServiceImpl implements CertificateApplication
     @Override
     public List<CertificateResponse> listAllCertificates() {
         List<Certificate> certificates = certificateDomainService.listAllCertificates();
-        return certificates.stream().map(this::toResponse).collect(Collectors.toList());
+        return certificateAssembler.toResponseList(certificates);
     }
 
     /**
@@ -166,7 +163,7 @@ public class CertificateApplicationServiceImpl implements CertificateApplication
     @Override
     public List<CertificateResponse> listCertificatesByGlobalUserId(String globalUserId) {
         List<Certificate> certificates = certificateDomainService.listCertificatesByGlobalUserId(globalUserId);
-        return certificates.stream().map(this::toResponse).collect(Collectors.toList());
+        return certificateAssembler.toResponseList(certificates);
     }
 
     /**
@@ -175,7 +172,7 @@ public class CertificateApplicationServiceImpl implements CertificateApplication
     @Override
     public List<CertificateResponse> listCertificatesByCertType(String certType) {
         List<Certificate> certificates = certificateDomainService.listCertificatesByCertType(certType);
-        return certificates.stream().map(this::toResponse).collect(Collectors.toList());
+        return certificateAssembler.toResponseList(certificates);
     }
 
     /**
@@ -184,7 +181,7 @@ public class CertificateApplicationServiceImpl implements CertificateApplication
     @Override
     public List<CertificateResponse> listCertificatesByStatus(String status) {
         List<Certificate> certificates = certificateDomainService.listCertificatesByStatus(status);
-        return certificates.stream().map(this::toResponse).collect(Collectors.toList());
+        return certificateAssembler.toResponseList(certificates);
     }
 
     /**
@@ -193,7 +190,7 @@ public class CertificateApplicationServiceImpl implements CertificateApplication
     @Override
     public List<CertificateResponse> listCertificatesByUserAndType(String globalUserId, String certType) {
         List<Certificate> certificates = certificateDomainService.listCertificatesByUserAndType(globalUserId, certType);
-        return certificates.stream().map(this::toResponse).collect(Collectors.toList());
+        return certificateAssembler.toResponseList(certificates);
     }
 
     /**
@@ -203,39 +200,6 @@ public class CertificateApplicationServiceImpl implements CertificateApplication
     public List<CertificateResponse> listExpiringSoonCertificates(Integer days) {
         int threshold = (days != null && days > 0) ? days : 30;
         List<Certificate> certificates = certificateDomainService.listExpiringSoonCertificates(threshold);
-        return certificates.stream().map(this::toResponse).collect(Collectors.toList());
-    }
-
-    /**
-     * 将领域模型证书对象转换为应用层响应DTO。
-     * <p>
-     * 同时计算证书的过期状态和即将过期状态（30天内），
-     * 附加到响应DTO中供前端展示使用。
-     * </p>
-     *
-     * @param certificate 证书领域模型
-     * @return 证书响应DTO
-     */
-    private CertificateResponse toResponse(Certificate certificate) {
-        return CertificateResponse.builder()
-                .certificateId(certificate.getCertificateId())
-                .certId(certificate.getCertId())
-                .globalUserId(certificate.getGlobalUserId())
-                .certType(certificate.getCertType())
-                .certName(certificate.getCertName())
-                .certNo(certificate.getCertNo())
-                .major(certificate.getMajor())
-                .issueAuthority(certificate.getIssueAuthority())
-                .issueDate(certificate.getIssueDate())
-                .expireDate(certificate.getExpireDate())
-                .status(certificate.getStatus())
-                .expired(certificate.isExpired())
-                .expiringSoon(certificate.isExpiringSoon(30))
-                .createdBy(certificate.getCreatedBy())
-                .createDateTime(certificate.getCreateDateTime())
-                .lastUpdateBy(certificate.getLastUpdateBy())
-                .lastUpdateDateTime(certificate.getLastUpdateDateTime())
-                .description(certificate.getDescription())
-                .build();
+        return certificateAssembler.toResponseList(certificates);
     }
 }

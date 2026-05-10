@@ -6,6 +6,7 @@ import com.tongyin.application.article.dto.*;
 import com.tongyin.domain.article.model.Article;
 import com.tongyin.domain.article.service.ArticleDomainService;
 import com.tongyin.infrastructure.persistence.po.ArticlePO;
+import com.tongyin.application.article.assembler.ArticleAssembler;
 import com.tongyin.infrastructure.persistence.mapper.ArticleMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,12 +19,14 @@ import java.time.format.DateTimeFormatter;
 public class ArticleApplicationService {
 
     private final ArticleDomainService articleDomainService;
-    private final ArticleMapper articleMapper;
+    private final ArticleMapper infraArticleMapper;
+    private final ArticleAssembler articleAssembler;
     private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    public ArticleApplicationService(ArticleDomainService articleDomainService, ArticleMapper articleMapper) {
+    public ArticleApplicationService(ArticleDomainService articleDomainService, ArticleMapper infraArticleMapper, ArticleAssembler articleAssembler) {
         this.articleDomainService = articleDomainService;
-        this.articleMapper = articleMapper;
+        this.infraArticleMapper = infraArticleMapper;
+        this.articleAssembler = articleAssembler;
     }
 
     @Transactional
@@ -43,12 +46,12 @@ public class ArticleApplicationService {
                 request.getContent(),
                 publishDate
         );
-        return toResponse(article);
+        return articleAssembler.toResponse(article);
     }
 
     public ArticleResponse findById(Long articleId) {
         Article article = articleDomainService.getArticleById(articleId);
-        return toResponse(article);
+        return articleAssembler.toResponse(article);
     }
 
     public Page<ArticleResponse> query(ArticleQueryRequest request) {
@@ -67,10 +70,10 @@ public class ArticleApplicationService {
         wrapper.orderByDesc(ArticlePO::getCreateDateTime);
         
         Page<ArticlePO> page = new Page<>(request.getPage(), request.getSize());
-        Page<ArticlePO> result = articleMapper.selectPage(page, wrapper);
+        Page<ArticlePO> result = infraArticleMapper.selectPage(page, wrapper);
         
         Page<ArticleResponse> responsePage = new Page<>();
-        responsePage.setRecords(result.getRecords().stream().map(this::toResponseFromPO).toList());
+        responsePage.setRecords(result.getRecords().stream().map(articleAssembler::toResponseFromPO).toList());
         responsePage.setTotal(result.getTotal());
         responsePage.setSize(result.getSize());
         responsePage.setCurrent(result.getCurrent());
@@ -89,61 +92,11 @@ public class ArticleApplicationService {
                 request.getCategory(),
                 request.getAuthor()
         );
-        return toResponse(article);
+        return articleAssembler.toResponse(article);
     }
 
     @Transactional
     public void delete(Long articleId) {
         articleDomainService.deleteArticle(articleId);
-    }
-
-    private ArticleResponse toResponse(Article article) {
-        ArticleResponse response = new ArticleResponse();
-        response.setId(article.getArticleId());
-        response.setTitle(article.getTitle());
-        response.setUrl(article.getUrl());
-        response.setSummary(article.getSummary());
-        response.setSource(article.getSource());
-        response.setCategory(article.getCategory());
-        response.setAuthor(article.getAuthor());
-        response.setContent(article.getContent());
-        response.setIsCrawled(article.getIsCrawled());
-        
-        if (article.getPublishDate() != null) {
-            response.setPublishDate(article.getPublishDate().format(formatter));
-        }
-        if (article.getCreateDateTime() != null) {
-            response.setCreatedAt(article.getCreateDateTime().format(formatter));
-        }
-        if (article.getLastUpdateDateTime() != null) {
-            response.setUpdatedAt(article.getLastUpdateDateTime().format(formatter));
-        }
-        
-        return response;
-    }
-
-    private ArticleResponse toResponseFromPO(ArticlePO po) {
-        ArticleResponse response = new ArticleResponse();
-        response.setId(po.getArticleId());
-        response.setTitle(po.getTitle());
-        response.setUrl(po.getUrl());
-        response.setSummary(po.getSummary());
-        response.setSource(po.getSource());
-        response.setCategory(po.getCategory());
-        response.setAuthor(po.getAuthor());
-        response.setContent(po.getContent());
-        response.setIsCrawled(po.getIsCrawled());
-        
-        if (po.getPublishDate() != null) {
-            response.setPublishDate(po.getPublishDate().format(formatter));
-        }
-        if (po.getCreateDateTime() != null) {
-            response.setCreatedAt(po.getCreateDateTime().format(formatter));
-        }
-        if (po.getLastUpdateDateTime() != null) {
-            response.setUpdatedAt(po.getLastUpdateDateTime().format(formatter));
-        }
-        
-        return response;
     }
 }

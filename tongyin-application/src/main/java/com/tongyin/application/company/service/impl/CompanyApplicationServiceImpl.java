@@ -3,6 +3,7 @@ package com.tongyin.application.company.service.impl;
 import com.tongyin.application.company.dto.CompanyResponse;
 import com.tongyin.application.company.dto.CreateCompanyRequest;
 import com.tongyin.application.company.dto.UpdateCompanyRequest;
+import com.tongyin.application.company.assembler.CompanyAssembler;
 import com.tongyin.application.company.service.CompanyApplicationService;
 import com.tongyin.domain.company.model.Company;
 import com.tongyin.domain.company.service.CompanyDomainService;
@@ -10,7 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * 公司应用服务实现，编排公司CRUD和状态管理业务流程。
@@ -24,14 +24,11 @@ import java.util.stream.Collectors;
 public class CompanyApplicationServiceImpl implements CompanyApplicationService {
 
     private final CompanyDomainService companyDomainService;
+    private final CompanyAssembler companyAssembler;
 
-    /**
-     * 构造函数，注入公司领域服务。
-     *
-     * @param companyDomainService 公司领域服务
-     */
-    public CompanyApplicationServiceImpl(CompanyDomainService companyDomainService) {
+    public CompanyApplicationServiceImpl(CompanyDomainService companyDomainService, CompanyAssembler companyAssembler) {
         this.companyDomainService = companyDomainService;
+        this.companyAssembler = companyAssembler;
     }
 
     /**
@@ -56,30 +53,21 @@ public class CompanyApplicationServiceImpl implements CompanyApplicationService 
                 request.getDistrict(),
                 operator
         );
-        return toResponse(company);
+        return companyAssembler.toResponse(company);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public CompanyResponse getCompanyById(Long companyId) {
         Company company = companyDomainService.getCompanyById(companyId);
-        return toResponse(company);
+        return companyAssembler.toResponse(company);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public CompanyResponse getCompanyByCode(String companyCode) {
         Company company = companyDomainService.getCompanyByCode(companyCode);
-        return toResponse(company);
+        return companyAssembler.toResponse(company);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public CompanyResponse updateCompany(Long companyId, UpdateCompanyRequest request, String operator) {
         Company company = companyDomainService.updateCompanyBasicInfo(
@@ -107,90 +95,39 @@ public class CompanyApplicationServiceImpl implements CompanyApplicationService 
             );
         }
         
-        return toResponse(company);
+        return companyAssembler.toResponse(company);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void activateCompany(Long companyId, String operator) {
         companyDomainService.activateCompany(companyId);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void deactivateCompany(Long companyId, String operator) {
         companyDomainService.deactivateCompany(companyId);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void deleteCompany(Long companyId, String operator) {
         companyDomainService.deleteCompany(companyId);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public List<CompanyResponse> listAllCompanies() {
         List<Company> companies = companyDomainService.listAllCompanies();
-        return companies.stream().map(this::toResponse).collect(Collectors.toList());
+        return companyAssembler.toResponseList(companies);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public List<CompanyResponse> listCompaniesByLocation(String province, String city) {
         List<Company> companies = companyDomainService.listCompaniesByLocation(province, city);
-        return companies.stream().map(this::toResponse).collect(Collectors.toList());
+        return companyAssembler.toResponseList(companies);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public List<CompanyResponse> listEffectiveCompanies() {
         List<Company> companies = companyDomainService.listEffectiveCompanies();
-        return companies.stream().map(this::toResponse).collect(Collectors.toList());
-    }
-
-    /**
-     * 将公司领域模型转换为响应DTO。
-     *
-     * @param company 公司领域模型
-     * @return 公司响应数据传输对象
-     */
-    private CompanyResponse toResponse(Company company) {
-        return CompanyResponse.builder()
-                .companyId(company.getCompanyId())
-                .companyCode(company.getCompanyCode())
-                .companyName(company.getCompanyName())
-                .shortName(company.getShortName())
-                .unifiedCreditCode(company.getUnifiedCreditCode())
-                .landlinePhone(company.getLandlinePhone())
-                .establishedDate(company.getEstablishedDate())
-                .entityType(company.getEntityType())
-                .industry(company.getIndustry())
-                .employeeRange(company.getEmployeeRange())
-                .annualRevenue(company.getAnnualRevenue())
-                .companyRank(company.getCompanyRank())
-                .address(company.getAddress())
-                .province(company.getProvince())
-                .city(company.getCity())
-                .district(company.getDistrict())
-                .effectiveFlag(company.getEffectiveFlag())
-                .createdBy(company.getCreatedBy())
-                .createDateTime(company.getCreateDateTime())
-                .lastUpdateBy(company.getLastUpdateBy())
-                .lastUpdateDateTime(company.getLastUpdateDateTime())
-                .description(company.getDescription())
-                .build();
+        return companyAssembler.toResponseList(companies);
     }
 }

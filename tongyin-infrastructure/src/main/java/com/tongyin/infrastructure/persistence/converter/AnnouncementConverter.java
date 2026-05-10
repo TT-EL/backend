@@ -2,40 +2,19 @@ package com.tongyin.infrastructure.persistence.converter;
 
 import com.tongyin.domain.announcement.model.Announcement;
 import com.tongyin.infrastructure.persistence.po.AnnouncementPO;
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 
-@Component
-public class AnnouncementConverter {
+@Mapper(componentModel = "spring")
+public interface AnnouncementConverter {
 
-    public AnnouncementPO toPO(Announcement announcement) {
-        if (announcement == null) return null;
-        return AnnouncementPO.builder()
-                .id(announcement.getAnnouncementId())
-                .title(announcement.getTitle())
-                .content(announcement.getContent())
-                .type(announcement.getType())
-                .publisher(announcement.getPublisher())
-                .publishTime(announcement.getPublishTime())
-                .isTop(announcement.getIsTop())
-                .status(announcement.getStatus())
-                .createdAt(announcement.getCreateDateTime())
-                .updatedAt(announcement.getLastUpdateDateTime())
-                .build();
-    }
+    @Mapping(source = "announcementId", target = "id")
+    @Mapping(source = "createDateTime", target = "createdAt")
+    @Mapping(source = "lastUpdateDateTime", target = "updatedAt")
+    AnnouncementPO toPO(Announcement announcement);
 
-    public Announcement toDomain(AnnouncementPO po) {
-        if (po == null) return null;
-        return Announcement.builder()
-                .announcementId(po.getId())
-                .title(po.getTitle())
-                .content(po.getContent())
-                .type(po.getType())
-                .publisher(po.getPublisher())
-                .publishTime(po.getPublishTime())
-                .isTop(po.getIsTop())
-                .status(po.getStatus())
-                .createDateTime(po.getCreatedAt())
-                .lastUpdateDateTime(po.getUpdatedAt())
-                .build();
-    }
+    @Mapping(source = "id", target = "announcementId")
+    @Mapping(source = "createdAt", target = "createDateTime")
+    @Mapping(source = "updatedAt", target = "lastUpdateDateTime")
+    Announcement toDomain(AnnouncementPO po);
 }

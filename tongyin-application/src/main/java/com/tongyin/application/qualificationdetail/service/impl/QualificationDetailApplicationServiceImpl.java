@@ -3,6 +3,7 @@ package com.tongyin.application.qualificationdetail.service.impl;
 import com.tongyin.application.qualificationdetail.dto.CreateQualificationDetailRequest;
 import com.tongyin.application.qualificationdetail.dto.QualificationDetailResponse;
 import com.tongyin.application.qualificationdetail.dto.UpdateQualificationDetailRequest;
+import com.tongyin.application.qualificationdetail.assembler.QualificationDetailAssembler;
 import com.tongyin.application.qualificationdetail.service.QualificationDetailApplicationService;
 import com.tongyin.domain.qualificationdetail.model.QualificationDetail;
 import com.tongyin.domain.qualificationdetail.service.QualificationDetailDomainService;
@@ -10,7 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * 资质明细应用服务实现
@@ -25,14 +25,11 @@ import java.util.stream.Collectors;
 public class QualificationDetailApplicationServiceImpl implements QualificationDetailApplicationService {
 
     private final QualificationDetailDomainService domainService;
+    private final QualificationDetailAssembler qualificationDetailAssembler;
 
-    /**
-     * 构造函数，注入资质明细领域服务
-     *
-     * @param domainService 资质明细领域服务
-     */
-    public QualificationDetailApplicationServiceImpl(QualificationDetailDomainService domainService) {
+    public QualificationDetailApplicationServiceImpl(QualificationDetailDomainService domainService, QualificationDetailAssembler qualificationDetailAssembler) {
         this.domainService = domainService;
+        this.qualificationDetailAssembler = qualificationDetailAssembler;
     }
 
     /**
@@ -52,7 +49,7 @@ public class QualificationDetailApplicationServiceImpl implements QualificationD
                 request.getIsPrimary(),
                 operator
         );
-        return toResponse(detail);
+        return qualificationDetailAssembler.toResponse(detail);
     }
 
     /**
@@ -64,7 +61,7 @@ public class QualificationDetailApplicationServiceImpl implements QualificationD
     @Override
     public QualificationDetailResponse getById(Long qualificationDetailId) {
         QualificationDetail detail = domainService.getById(qualificationDetailId);
-        return toResponse(detail);
+        return qualificationDetailAssembler.toResponse(detail);
     }
 
     /**
@@ -85,7 +82,7 @@ public class QualificationDetailApplicationServiceImpl implements QualificationD
                 request.getIsPrimary(),
                 operator
         );
-        return toResponse(detail);
+        return qualificationDetailAssembler.toResponse(detail);
     }
 
     /**
@@ -119,7 +116,7 @@ public class QualificationDetailApplicationServiceImpl implements QualificationD
     @Override
     public List<QualificationDetailResponse> listByQualificationId(Long qualificationId) {
         List<QualificationDetail> details = domainService.listByQualificationId(qualificationId);
-        return details.stream().map(this::toResponse).collect(Collectors.toList());
+        return qualificationDetailAssembler.toResponseList(details);
     }
 
     /**
@@ -131,7 +128,7 @@ public class QualificationDetailApplicationServiceImpl implements QualificationD
     @Override
     public List<QualificationDetailResponse> listBySeqCode(String seqCode) {
         List<QualificationDetail> details = domainService.listBySeqCode(seqCode);
-        return details.stream().map(this::toResponse).collect(Collectors.toList());
+        return qualificationDetailAssembler.toResponseList(details);
     }
 
     /**
@@ -143,7 +140,7 @@ public class QualificationDetailApplicationServiceImpl implements QualificationD
     @Override
     public List<QualificationDetailResponse> listByLevelCode(String levelCode) {
         List<QualificationDetail> details = domainService.listByLevelCode(levelCode);
-        return details.stream().map(this::toResponse).collect(Collectors.toList());
+        return qualificationDetailAssembler.toResponseList(details);
     }
 
     /**
@@ -156,7 +153,7 @@ public class QualificationDetailApplicationServiceImpl implements QualificationD
     @Override
     public List<QualificationDetailResponse> listByQualificationIdAndSeqCode(Long qualificationId, String seqCode) {
         List<QualificationDetail> details = domainService.listByQualificationIdAndSeqCode(qualificationId, seqCode);
-        return details.stream().map(this::toResponse).collect(Collectors.toList());
+        return qualificationDetailAssembler.toResponseList(details);
     }
 
     /**
@@ -167,30 +164,6 @@ public class QualificationDetailApplicationServiceImpl implements QualificationD
     @Override
     public List<QualificationDetailResponse> listAll() {
         List<QualificationDetail> details = domainService.listAll();
-        return details.stream().map(this::toResponse).collect(Collectors.toList());
-    }
-
-    /**
-     * 将领域模型转换为响应DTO
-     *
-     * @param detail 资质明细领域模型
-     * @return 资质明细响应DTO
-     */
-    private QualificationDetailResponse toResponse(QualificationDetail detail) {
-        return QualificationDetailResponse.builder()
-                .qualificationDetailId(detail.getQualificationDetailId())
-                .qualificationId(detail.getQualificationId())
-                .seqCode(detail.getSeqCode())
-                .seqCodeDesc(detail.getSeqCodeDescription())
-                .levelCode(detail.getLevelCode())
-                .levelCodeDesc(detail.getLevelCodeDescription())
-                .specCode(detail.getSpecCode())
-                .isPrimary(detail.getIsPrimary())
-                .createdBy(detail.getCreatedBy())
-                .createDateTime(detail.getCreateDateTime())
-                .lastUpdateBy(detail.getLastUpdateBy())
-                .lastUpdateDateTime(detail.getLastUpdateDateTime())
-                .description(detail.getDescription())
-                .build();
+        return qualificationDetailAssembler.toResponseList(details);
     }
 }

@@ -2,44 +2,19 @@ package com.tongyin.infrastructure.persistence.converter;
 
 import com.tongyin.domain.todo.model.Todo;
 import com.tongyin.infrastructure.persistence.po.TodoPO;
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 
-@Component
-public class TodoConverter {
+@Mapper(componentModel = "spring")
+public interface TodoConverter {
 
-    public TodoPO toPO(Todo todo) {
-        if (todo == null) return null;
-        return TodoPO.builder()
-                .id(todo.getTodoId())
-                .userId(todo.getUserId())
-                .title(todo.getTitle())
-                .description(todo.getDescription())
-                .category(todo.getCategory())
-                .priority(todo.getPriority())
-                .dueDate(todo.getDueDate())
-                .link(todo.getLink())
-                .isCompleted(todo.getIsCompleted())
-                .completedAt(todo.getCompletedAt())
-                .createdAt(todo.getCreateDateTime())
-                .updatedAt(todo.getLastUpdateDateTime())
-                .build();
-    }
+    @Mapping(source = "todoId", target = "id")
+    @Mapping(source = "createDateTime", target = "createdAt")
+    @Mapping(source = "lastUpdateDateTime", target = "updatedAt")
+    TodoPO toPO(Todo todo);
 
-    public Todo toDomain(TodoPO po) {
-        if (po == null) return null;
-        return Todo.builder()
-                .todoId(po.getId())
-                .userId(po.getUserId())
-                .title(po.getTitle())
-                .description(po.getDescription())
-                .category(po.getCategory())
-                .priority(po.getPriority())
-                .dueDate(po.getDueDate())
-                .link(po.getLink())
-                .isCompleted(po.getIsCompleted())
-                .completedAt(po.getCompletedAt())
-                .createDateTime(po.getCreatedAt())
-                .lastUpdateDateTime(po.getUpdatedAt())
-                .build();
-    }
+    @Mapping(source = "id", target = "todoId")
+    @Mapping(source = "createdAt", target = "createDateTime")
+    @Mapping(source = "updatedAt", target = "lastUpdateDateTime")
+    Todo toDomain(TodoPO po);
 }
